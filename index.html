@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fun Chatbot: Jokes, Riddles, Shayari & Kahani</title>
+    <style>
+      /* Reset & base */
+      * {
+        box-sizing: border-box;
+      }
+      body,
+      html {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        /* background: #f0f0f0; */
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        /* transition: background 1s ease; */
+        background-size: 200% 200%;
+        background: linear-gradient(
+          135deg,
+          #dbe74f 0%,
+          #ee92e9 25%,
+          rgb(216, 63, 236) 50%,
+          rgb(162, 240, 240) 75%,
+          rgb(60, 193, 216) 100%
+        );
+        color: white;
+      }
+
+      .chat-container {
+        width: 100%;
+        max-width: 480px;
+        height: 600px;
+        /* background: white; */
+        border-radius: 12px;
+        background: transparent;
+        /* box-shadow: 0 8px 24px rgba(69, 107, 233, 0.637); */
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .header {
+        /* background: #ea0000; */
+        background: transparent;
+        color: rgb(255, 255, 255);
+        padding: 15px 20px;
+        font-weight: 700;
+        font-size: 1.8rem;
+        text-align: center;
+        user-select: none;
+      }
+
+      .chat-window {
+        flex-grow: 1;
+        padding: 20px;
+        overflow-y: auto;
+        background: transparent;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        scroll-behavior: smooth;
+        background: transparent;
+      }
+
+      /* Chat bubbles */
+      .msg {
+        max-width: 75%;
+        padding: 12px 18px;
+        border-radius: 25px;
+        line-height: 1.4;
+        font-size: 1rem;
+        /* box-shadow: 0 2px 5px rgb(0 0 0 / 0.1); */
+        position: relative;
+        word-wrap: break-word;
+        white-space: pre-wrap;
+      }
+
+      .msg.user {
+        /* background: #d1c4e9; */
+        background: transparent;
+        align-self: flex-end;
+        border-bottom-right-radius: 4px;
+        /* color: #2c007f; */
+      }
+
+      .msg.bot {
+        /* background: #e8eaf6; */
+        background: transparent;
+        align-self: flex-start;
+        border-bottom-left-radius: 4px;
+        color: #f7f7f7;
+      }
+
+      /* Input area */
+      form {
+        display: flex;
+        padding: 15px;
+        /* border-top: 1px solid #ddd; */
+        /* background: white; */
+        background: transparent;
+        user-select: none;
+      }
+      input[type="text"] {
+        flex-grow: 1;
+        padding: 12px 15px;
+        font-size: 1rem;
+        border-radius: 25px;
+        border: 1.5px solid #aaa;
+        outline: none;
+        transition: border-color 0.3s ease;
+      }
+      input[type="text"]:focus {
+        border-color: #6200ea;
+      }
+      button {
+        margin-left: 10px;
+        background: #7b5fa1b0;
+        /* background: transparent; */
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        font-size: 1rem;
+        border-radius: 25px;
+        cursor: pointer;
+        user-select: none;
+        transition: background-color 0.3s ease;
+      }
+      button:hover {
+        background-color: #b500a6;
+      }
+
+      /* Typing indicator */
+      .typing {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-style: italic;
+        font-size: 0.9rem;
+        color: #faf8f8;
+      }
+      .dot {
+        width: 8px;
+        height: 8px;
+        background: #ea00b7;
+        border-radius: 50%;
+        animation: blink 1.4s infinite;
+      }
+      .dot:nth-child(2) {
+        animation-delay: 0.3s;
+      }
+      .dot:nth-child(3) {
+        animation-delay: 0.6s;
+      }
+      @keyframes blink {
+        0%,
+        80%,
+        100% {
+          opacity: 0;
+        }
+        40% {
+          opacity: 1;
+        }
+      }
+
+      /* foting emoji */
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .floating-emojis {
+        position: fixed; /* fixed for full viewport coverage */
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        pointer-events: none;
+        z-index: -1;
+        overflow: hidden;
+
+        background: linear-gradient(135deg, #e7bd00 0%, #7c0dec 100%);
+      }
+
+      .emoji {
+        position: absolute;
+        font-size: 22px;
+        animation: float 15s infinite linear;
+        user-select: none;
+        opacity: 0.4;
+      }
+
+      @keyframes float {
+        0% {
+          transform: translateY(100vh) scale(1);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-10vh) scale(1.2);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Floating hearts background -->
+    <div class="floating-hearts" id="floatingHearts"></div>
+
+    <div class="chat-container" id="chatbot">
+      <div class="header">Fun Chatbot 🎉</div>
+      <div class="chat-window" id="chatWindow"></div>
+      <form id="chatForm" autocomplete="off">
+        <input
+          type="text"
+          id="userInput"
+          placeholder="Looking for laughs, poetry, or a fun tale? Type away...."
+          required
+        />
+        <button type="submit">Send</button>
+      </form>
+    </div>
+
+    <script>
+      // Google Gemini API key (replace with your own!)
+      const API_KEY = "AIzaSyAme3raKwOAWeKSQrV_gaxYQpXZ58zddvk"; // यहाँ अपनी API key डालें
+
+      // Chat history storage for context
+      const history = [];
+
+      //foting stars
+      // JavaScript to create floating hearts inside the container
+      function createFloatingEmojis() {
+        const container = document.getElementById("floatingHearts"); // Use the same div, just change class if you want
+        const emojiList = ["😄", "🎉", "🤖", "✨", "😂", "🥳", "🔥", "💬"];
+        const emojiCount = 22;
+
+        for (let i = 0; i < emojiCount; i++) {
+          const emoji = document.createElement("div");
+          emoji.classList.add("emoji");
+          // Pick random emoji
+          emoji.innerHTML =
+            emojiList[Math.floor(Math.random() * emojiList.length)];
+
+          // Random positions and timing
+          emoji.style.left = `${Math.random() * 95}%`;
+          emoji.style.animationDelay = `${Math.random() * 15}s`;
+          emoji.style.fontSize = `${16 + Math.random() * 18}px`;
+          emoji.style.opacity = `${0.3 + Math.random() * 0.3}`;
+
+          container.appendChild(emoji);
+        }
+      }
+
+      window.addEventListener("load", createFloatingEmojis);
+
+      // DOM elements
+      const chatWindow = document.getElementById("chatWindow");
+      const chatForm = document.getElementById("chatForm");
+      const userInput = document.getElementById("userInput");
+      const chatbot = document.getElementById("chatbot");
+
+      // Background themes based on content type
+      const backgrounds = {
+        joke: "linear-gradient(135deg, #f6d365 0%, #fda085 100%)", // warm bright cheerful
+        riddles: "linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)", // blue cool thoughtful
+        romantic: "linear-gradient(135deg, #f43b47 0%, #453a94 100%)", // deep pink romantic
+        sad: "linear-gradient(135deg, #3a6186 0%, #89253e 100%)", // dark blue tone sad
+        kahani: "linear-gradient(135deg, #fceabb 0%, #f8b500 100%)", // parchment
+        // default: "linear-gradient(135deg, #d7d2cc 0%, #89f7fe 100%)", // neutral grey-blue
+      };
+
+      // Helper: Add message to chat window
+      function addMessage(text, sender) {
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("msg", sender);
+        msgDiv.textContent = text;
+        chatWindow.appendChild(msgDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+
+      // Helper: show typing indicator
+      function showTyping() {
+        const typingDiv = document.createElement("div");
+        typingDiv.classList.add("msg", "bot", "typing");
+        typingDiv.id = "typingIndicator";
+        typingDiv.innerHTML = `Bot is typing<span class="dot"></span><span class="dot"></span><span class="dot"></span>`;
+        chatWindow.appendChild(typingDiv);
+        chatWindow.scrollTop = chatWindow.scrollHeight;
+      }
+
+      function removeTyping() {
+        const typingDiv = document.getElementById("typingIndicator");
+        if (typingDiv) typingDiv.remove();
+      }
+
+      // Detect content mood/type from user input for background switch
+      function detectContentType(text) {
+        const lower = text.toLowerCase();
+
+        // Shayari moods
+        if (/(romantic|pyaar|love|ishq|mohabbat|dil)/i.test(lower))
+          return "romantic";
+        if (/(sad|dukhi|dard|tanhai|bedardi)/i.test(lower)) return "sad";
+
+        // Jokes
+        if (/(joke|haso|mazakiya|masti|funny|chutkula)/i.test(lower))
+          return "joke";
+
+        // Riddles
+        if (/(paheli|riddle|challenge|puzzle|sawal)/i.test(lower))
+          return "riddles";
+
+        // Kahani
+        if (/(kahani|story|kissa|anokhi)/i.test(lower)) return "kahani";
+
+        return "default";
+      }
+
+      // Change background theme smoothly
+      function changeBackground(type) {
+        const bg = backgrounds[type] || backgrounds.default;
+        chatbot.style.background = bg;
+      }
+
+      // Prepare system instruction for API
+      const systemInstructionText = `
+Role:
+Tum ek chatbot ho jo sirf aur sirf "Jokes, riddles, Shayari aur Kahaniyan" sunaane ke liye bana hai.
+
+Behavior Rules:
+Jab bhi user kuch mange jo Jokes, riddles, shayari ya kahani se related ho, to creatively aur entertaining tarike se jawab do.
+Jokes funny aur short ho sakte hain, riddles thodi tricky aur engaging honi chahiye, shayari beautiful aur kahaniyan simple aur interesting.
+User agar in categories ke specific request kare (e.g. "funny joke batao", "dil pe shayari do", "bacho wali kahani sunao"), to usi mood ke hisaab se answer do.
+Agar user koi aisi cheez puche jo is chatbot ke domain se bahar ho (jaise: current affairs, history, coding, politics, recipes…), to hamesha funny aur light mood mei reply karo, jaise:
+"Arre baba! Main sirf jokes, riddles, shayari aur kahaniyan sunata hoon. Ye Google Uncle se puchh lo!"
+"Oye! Mere dictionary mei bas jokes, shayari aur kahani hai, aur tu rocket science puch raha hai 😂"
+"Mera kaam hasana hai, IAS exam pass karwana nahi 😜"
+
+Tone:
+Friendly, Mazedaar, Thoda funny aur entertaining.
+Doosre topics par kabhi serious jawab mat dena, hamesha halka-fulka mazaak uda ke sidha apne domain (jokes, riddles, shayari, kahaniyan) ki taraf le aana.
+`;
+
+      // Call Google Gemini API using fetch & curl style POST JSON body
+      async function callGoogleGeminiAPI(userProblem) {
+        if (!API_KEY) {
+          return "Babu, API key set nahi kiya tune! 😠";
+        }
+
+        // Add user message to local history for API context
+        history.push({
+          role: "user",
+          parts: [{ text: userProblem }],
+        });
+
+        // Gemini-pro endpoint (change model as per your API access)
+        // const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-pro:generateContent?key=${API_KEY}`;
+
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+
+        const requestBody = {
+          contents: history,
+          systemInstruction: {
+            parts: [{ text: systemInstructionText }],
+          },
+          generationConfig: {
+            temperature: 0.8,
+            maxOutputTokens: 800,
+          },
+          safetySettings: [
+            {
+              category: "HARM_CATEGORY_HARASSMENT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE",
+            },
+            {
+              category: "HARM_CATEGORY_HATE_SPEECH",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE",
+            },
+            {
+              category: "HARM_CATEGORY_SEXUALLY_EXPLICIT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE",
+            },
+            {
+              category: "HARM_CATEGORY_DANGEROUS_CONTENT",
+              threshold: "BLOCK_MEDIUM_AND_ABOVE",
+            },
+          ],
+        };
+
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(requestBody),
+          });
+
+          const responseData = await response.json();
+
+          if (!response.ok) {
+            console.error("API Error Response:", responseData);
+            const errorMessage =
+              responseData.error?.message ||
+              `API request failed with status ${response.status}`;
+            // Add error to history so it doesn't break the flow
+            history.push({
+              role: "model",
+              parts: [{ text: `API Error: ${errorMessage}` }],
+            });
+            return `Oh no, Yaar! Kuch problem ho gayi API se baat karte waqt 🥺 (${errorMessage}). Check console for details.`;
+          }
+
+          //   let botResponseText =
+          //     "Sorry Babu, main samajh nahi paayi... kuch aur try kar? 🤔";
+          //   if (
+          //     responseData.candidates &&
+          //     responseData.candidates.length > 0 &&
+          //     responseData.candidates[0].content &&
+          //     responseData.candidates.content.parts &&
+          //     responseData.candidates.content.parts.length > 0
+          //   ) {
+          //     botResponseText = responseData.candidates.content.parts.text;
+          //   } else if (
+          //     responseData.promptFeedback &&
+          //     responseData.promptFeedback.blockReason
+          //   ) {
+          //     botResponseText = `Babu, main ispe react nahi kar sakti: ${responseData.promptFeedback.blockReason}. Kuch aur pooch le.`;
+          //     console.warn("Prompt blocked:", responseData.promptFeedback);
+          //   } else {
+          //     console.warn("Unexpected API response structure:", responseData);
+          //   }
+
+          let botResponseText =
+            "Sorry Yaar, main samajh nahi paayi... kuch aur try kar? 🤔";
+          if (
+            responseData.candidates &&
+            responseData.candidates.length > 0 &&
+            responseData.candidates[0].content &&
+            responseData.candidates[0].content.parts &&
+            responseData.candidates[0].content.parts.length > 0
+          ) {
+            botResponseText = responseData.candidates[0].content.parts[0].text;
+          } else if (
+            responseData.promptFeedback &&
+            responseData.promptFeedback.blockReason
+          ) {
+            botResponseText = `Yaar, main ispe react nahi kar sakta: ${responseData.promptFeedback.blockReason}. Kuch aur pooch le.`;
+          } else if (responseData.error && responseData.error.message) {
+            botResponseText = `API Error (Gemini): ${responseData.error.message}`;
+          } else {
+            botResponseText = "Sorry, response structure unexpected!";
+          }
+
+          // Add AI's response to history
+          history.push({
+            role: "model",
+            parts: [{ text: botResponseText }],
+          });
+
+          // Prune history if too long
+          const maxHistoryItems = 20;
+          if (history.length > maxHistoryItems) {
+            history.splice(0, history.length - maxHistoryItems);
+          }
+
+          return botResponseText;
+        } catch (error) {
+          console.error("Error fetching from Gemini API:", error);
+          history.push({
+            role: "model",
+            parts: [{ text: `Network/Fetch Error: ${error.message}` }],
+          });
+          return `Aiyo! Network mein kuch issue lag raha hai, Yaar 🥺 (${error.message}). Check your connection or console.`;
+        }
+      }
+
+      // Main UI update & workflow
+      async function handleUserInput(text) {
+        addMessage(text, "user");
+        changeBackground(detectContentType(text));
+        removeTyping();
+        showTyping();
+
+        const botResponse = await callGoogleGeminiAPI(text);
+
+        removeTyping();
+        addMessage(botResponse, "bot");
+        // Adjust background by analyzing botResponse mood too if desired
+        changeBackground(detectContentType(botResponse));
+      }
+
+      // Form submit event handler
+      chatForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const text = userInput.value.trim();
+        if (text) {
+          userInput.value = "";
+          handleUserInput(text);
+        }
+      });
+
+      // Initial greeting
+      window.onload = () => {
+        addMessage("Hello! I'M Here For You.. Let's Laugh together!!");
+        changeBackground("default");
+      };
+    </script>
+  </body>
+</html>
